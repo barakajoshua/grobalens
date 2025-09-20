@@ -53,44 +53,55 @@ class userController extends Controller
         return view('auth.dashboard',compact('user'),compact('postedBlogs'));
     }
 
-    public function postBlog(Request $request)
+
+    public function newBlog($id){
+        $author = User::find($id);
+        return view("auth.newBlog",compact('author'));
+    }
+
+
+    public function postBlog(Request $request,$id)
      {
         $request->validate([
             'title'     => 'required|string|max:255',
-            'content'   => 'required',
-            'author'    => 'required|string|max:255',
+            'shortdesc'    => 'required|string|max:255',
             'category'  => 'required|string|max:255',
-            'user_id'   => 'required|exists:users,id',
-            'image'     => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
+            'image'     => 'required|image|mimes:jpg,jpeg,png,gif|max:2048',
+            'content' => 'required|string'
         ]);
+        // return [$request->title,$request->shortdesc,$request->category,$request->image,$request->content,$id];
 
-        // 2. Create new Blog instance
         $blog = new Blog();
         $blog->title    = $request->title;
-        $blog->content  = $request->content;
-        $blog->author   = $request->author;
+        $blog->shortdesc= $request->shortdesc;
         $blog->category = $request->category;
-        $blog->user_id  = $request->user_id;
-
-        // 3. Handle image upload if exists
-        if ($request->hasFile('image')) {
-            // Store in storage/app/public/blog_images
-            $filePath = $request->file('image')->store('blog_images', 'public');
-            $blog->image = $filePath; // Save path in DB
+        $blog->content  =$request->content;
+        $blog->user_id  = $id;     
+        $filePath = $request->file('image')->store('blog_images', 'public');
+        $blog->image = $filePath; 
+        $saving = $blog->save();
+        if($saving){
+            return redirect('/dashboard');
+        }else{
+            return "Sorry, something went wrong";
         }
-
-        // 4. Save to DB
-        $blog->save();
-
-        // 5. Redirect back with success
-        return redirect()->back()->with('success', 'Blog post created successfully!');
     }
 
 
     public function Allblogs(){
         $allblogs = Blog::all();
-        return view('welcome', compact('allblogs'));
+        $latestInserted = Blog::latest()->first();
+        return view('welcome', compact('allblogs'),compact('latestInserted'));
     }
+
+    public function specailBlog($id){
+        $realBlog = Blog::find($id);
+        return view('story',compact('realBlog'));
+        
+    
+    }
+
+    
 
 
 }

@@ -15,9 +15,9 @@ return new class extends Migration
           $table->id();
           $table->timestamps();
           $table->string('title');
+          $table->string('shortdesc');
           $table->text('content');
-          $table->string('author');
-          $table->string('image')->nullable();
+          $table->string('image');
           $table->string('category');        
           $table->unsignedBigInteger('user_id');
           $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');

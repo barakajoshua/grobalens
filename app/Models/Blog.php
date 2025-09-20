@@ -6,6 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Blog extends Model
 {
-    protected $fillable = ['title', 'content', 'author','image','category','user_id'];
+    protected $fillable = ['title','shortdesc','content','image','category','user_id'];
 
 }
